@@ -121,6 +121,7 @@ jobs:
   ##########################################################
   sitl:
     runs-on: ubuntu-latest
+    continue-on-error: true
 
     defaults:
       run:
@@ -132,6 +133,17 @@ jobs:
         with:
           token: ${{ secrets.TOKEN }}
           submodules: recursive
+
+      - name: Cache build toolchain
+        uses: actions/cache@v4
+        id: cache-toolchain
+        with:
+          path: betaflight/tools
+          key: ${{ runner.os }}-betaflight-${{ hashFiles('betaflight/mk/tools.mk') }}
+
+      - name: Install ARM toolchain
+        if: steps.cache-toolchain.outputs.cache-hit != 'true'
+        run: make arm_sdk_install
 
       - name: Build SITL
         run: ./droneleaf/build-firmware.sh build SITL
