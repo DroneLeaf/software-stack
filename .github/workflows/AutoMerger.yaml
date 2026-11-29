@@ -21,7 +21,7 @@ jobs:
       - name: Disable Git commit graph
         run: |
           echo ""
-          #git config --global core.commitGraph false
+          git config --global core.commitGraph false
 
       - name: Configure Git
         run: |
