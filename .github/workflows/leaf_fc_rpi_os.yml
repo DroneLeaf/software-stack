@@ -17,6 +17,14 @@ on:
         description: "HEAR_Msgs/HEAR_FC branch - must be a ROS 2 branch"
         required: false
         default: "dev"
+      msgs_branch:
+        description: "HEAR_Msgs branch (empty = use the same branch as COMPILE_BRANCH)"
+        required: false
+        default: ""
+      fc_build_jobs:
+        description: "Bound make parallelism for HEAR_FC (empty = Docker default/nproc; e.g. 16 for 32-core runners)"
+        required: false
+        default: ""
       base_image:
         description: "Override the Debian base image (empty uses TRIXIE_BASE_IMAGE)"
         required: false
@@ -217,6 +225,8 @@ jobs:
             --build-arg WS_NAME="${WS_NAME}" \
             --build-arg IS_PRODUCTION="TRUE" \
             --build-arg COMPILE_BRANCH="${{ github.event.release.target_commitish || inputs.branch || 'dev' }}" \
+            --build-arg MSGS_BRANCH="${{ inputs.msgs_branch || github.event.release.target_commitish || inputs.branch || 'dev' }}" \
+            --build-arg FC_BUILD_JOBS="${{ inputs.fc_build_jobs || vars.LEAF_FC_BUILD_JOBS || '' }}" \
             --build-arg RANDOM_NUM="$BUILD_TIMESTAMP"
 
           docker buildx ls
@@ -606,6 +616,8 @@ jobs:
             --build-arg WS_NAME="${WS_NAME}" \
             --build-arg IS_PRODUCTION="TRUE" \
             --build-arg COMPILE_BRANCH="${{ github.event.release.target_commitish || 'dev' }}" \
+            --build-arg MSGS_BRANCH="${{ github.event.release.target_commitish || 'dev' }}" \
+            --build-arg FC_BUILD_JOBS="${{ vars.LEAF_FC_BUILD_JOBS || '' }}" \
             --build-arg RANDOM_NUM="$BUILD_TIMESTAMP"
 
           docker buildx ls
